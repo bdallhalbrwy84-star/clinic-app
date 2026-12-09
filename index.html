@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b5351" />
+  <title>تطبيق العيادة الاجتماعية</title>
+
+  <style>
+    :root {
+      --primary: #0b5351;
+      --gold: #c69c3a;
+      --bg: #f4f6f4;
+      --card: #ffffff;
+      --text: #1c2826;
+      --muted: #60706d;
+      --danger: #b91c1c;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(11, 83, 81, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 30px; }
+
+    .top-bar { display: flex; gap: 10px; padding: 14px 16px 8px; align-items: center; }
+    .install-btn {
+      flex: 1; background: var(--primary); color: #fff; border: 2px solid var(--gold);
+      border-radius: 12px; padding: 11px 14px; font-size: 15px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    }
+    .notif-btn {
+      width: 48px; height: 48px; background: var(--card); border: 1.5px solid #dce4e2;
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      position: relative; cursor: pointer; font-size: 21px;
+    }
+    .notif-count {
+      position: absolute; top: -6px; right: -6px; min-width: 21px; height: 21px;
+      background: var(--danger); color: #fff; border-radius: 999px; font-size: 11px;
+      font-weight: 800; display: none; align-items: center; justify-content: center;
+      padding: 0 5px; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .notif-count.active { display: flex; }
+
+    .header-brand { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 16px 16px; }
+    .brand-icon {
+      width: 52px; height: 52px; background: #e6f0ef; border: 2px solid var(--primary);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px;
+    }
+    .brand-title h1 { font-size: 21px; color: var(--primary); font-weight: 800; }
+    .brand-title p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .menu-list { display: flex; flex-direction: column; gap: 12px; padding: 0 16px; }
+    .menu-card {
+      background: var(--card); border-radius: var(--radius); padding: 16px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: var(--shadow); border: 1px solid #e5ecea; cursor: pointer; position: relative; overflow: hidden;
+    }
+    .menu-card.decorated::after {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+      background: repeating-linear-gradient(45deg, var(--primary), var(--primary) 6px, var(--gold) 6px, var(--gold) 12px);
+    }
+    .menu-info h2 { font-size: 17px; font-weight: 800; }
+    .menu-info span { font-size: 12px; color: var(--muted); display: block; margin-top: 3px; }
+    .menu-icon {
+      width: 48px; height: 48px; border-radius: 12px; background: #f0f6f5;
+      display: flex; align-items: center; justify-content: center; font-size: 26px; border: 1px solid #d5e3e0;
+    }
+
+    .view-section { display: none; padding: 0 16px; }
+    .view-section.active { display: block; }
+
+    .back-bar {
+      display: flex; align-items: center; justify-content: flex-start; gap: 12px;
+      margin-bottom: 14px; background: var(--card); padding: 10px 14px; border-radius: 12px; box-shadow: var(--shadow);
+    }
+    .back-btn {
+      background: #eef4f3; border: 1px solid #d5e3e0; color: var(--primary);
+      font-weight: 800; font-size: 14px; padding: 7px 13px; border-radius: 10px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .view-title { font-size: 16px; font-weight: 800; color: var(--primary); }
+
+    .card-box { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); border: 1px solid #e6ecea; }
+    .card-box h3 { font-size: 15px; color: var(--primary); margin-bottom: 10px; border-bottom: 1px solid #edf2f0; padding-bottom: 6px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin: 10px 0 4px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid #d4dfdc; border-radius: 10px; font-size: 14px; background: #fbfcfb; }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 12px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; margin-top: 6px; width: auto; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+    .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .sub-tab { flex: 1; padding: 9px 6px; text-align: center; background: #e4ecea; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; border: none; }
+    .sub-tab.active { background: var(--primary); color: #fff; }
+
+    .case-item { border: 1px solid #dce6e4; border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fafcfb; }
+    .case-header { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--primary); }
+    .case-meta { font-size: 11px; color: var(--muted); margin: 4px 0 8px; }
+    .case-reply { background: #e8f3f1; padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-top: 8px; border-right: 3px solid var(--gold); }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-card { background: #f0f6f5; padding: 12px; border-radius: 12px; text-align: center; border: 1px solid #d5e3e0; }
+    .stat-num { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+
+    .sync-status { text-align: center; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1c2826; color: #fff; padding: 10px 18px; border-radius: 24px; font-size: 13px; z-index: 999; display: none; text-align: center; max-width: 90%; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <button class="install-btn" onclick="installApp()"><span>📥</span> تثبيت التطبيق</button>
+    <button class="notif-btn" onclick="openView('notifications')" title="الإشعارات">
+      🔔<span class="notif-count" id="notifCount">0</span>
+    </button>
+  </div>
+
+  <div class="header-brand">
+    <div class="brand-icon">🤝</div>
+    <div class="brand-title">
+      <h1>تطبيق العيادة الاجتماعية</h1>
+      <p>خدمة مجانية وسرية للمجتمعات اليمنية</p>
+    </div>
+  </div>
+
+  <div class="sync-status" id="syncStatus">جاري الاتصال السحابي...</div>
+
+  <!-- الواجهة الرئيسية -->
+  <div id="homeView" class="menu-list">
+    <div class="menu-card decorated" onclick="openSpecialistGate()">
+      <div class="menu-info">
+        <h2>الأخصائي الاجتماعي</h2>
+        <span>إدارة الحالات، دراسة الحالة المهنية، والردود</span>
+      </div>
+      <div class="menu-icon">👨‍💼</div>
+    </div>
+
+    <div class="menu-card" onclick="openView('client')">
+      <div class="menu-info">
+        <h2>الحالة</h2>
+        <span>استمارة دراسة حالة مجانية ومتابعة رد الأخصائي</span>
+      </div>
+      <div class="menu-icon">📋</div>
+    </div>
+
+    <div class="menu-card" onclick="openView('privacy')">
+      <div class="menu-info">
+        <h2>الخصوصية والأمان</h2>
+        <span>السرية التامة، التصفح المجهول، والخروج الآمن</span>
+      </div>
+      <div class="menu-icon">🛡️</div>
+    </div>
+
+    <div class="menu-card" onclick="openView('tools')">
+      <div class="menu-info">
+        <h2>أدوات ومعلومات</h2>
+        <span>تعليقات الزوار، مقالات إرشادية، ومشاركة التطبيق</span>
+      </div>
+      <div class="menu-icon">💡</div>
+    </div>
+
+    <div class="menu-card decorated" onclick="openAdminGate()">
+      <div class="menu-info">
+        <h2>الإدارة</h2>
+        <span>خاص بالأخصائي (سجل الزوار، التنبيهات، والإشعارات)</span>
+      </div>
+      <div class="menu-icon">🔒</div>
+    </div>
+  </div>
+
+  <!-- 1. الأخصائي الاجتماعي -->
+  <div id="specialistView" class="view-section">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">→ رجوع</button>
+      <span class="view-title">👨‍💼 الأخصائي الاجتماعي</span>
+    </div>
+    <div class="card-box">
+      <h3>الحالات الواردة من جميع الأجهزة</h3>
+      <div id="specialistCasesList">جاري تحميل الحالات...</div>
+    </div>
+  </div>
+
+  <!-- 2. الحالة -->
+  <div id="clientView" class="view-section">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">→ رجوع</button>
+      <span class="view-title">📋 بوابة الحالة (المستفيد)</span>
+    </div>
+
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="switchClientTab('form', this)">استمارة دراسة حالة</button>
+      <button class="sub-tab" onclick="switchClientTab('track', this)">متابعة استشارتي</button>
+    </div>
+
+    <div id="clientFormBox" class="card-box">
+      <h3>استمارة طلب استشارة ودراسة حالة</h3>
+      <label>الاسم أو الرمز المستعار (لحفظ خصوصيتك)</label>
+      <input type="text" id="cName" placeholder="مثال: أبو أحمد أو رمز 771" />
+
+      <label>رمز المتابعة الخاص بك (احفظه لفتح رد الأخصائي)</label>
+      <input type="text" id="cPin" placeholder="اكتب 4 أرقام سهلة التذكر" maxlength="6" />
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label>المحافظة</label>
+          <select id="cGov">
+            <option>صنعاء</option><option>عدن</option><option>تعز</option><option>إب</option>
+            <option>الحديدة</option><option>حضرموت</option><option>ذمار</option><option>مأرب</option>
+            <option>عمران</option><option>البيضاء</option><option>لحج</option><option>أبين</option>
+            <option>حجة</option><option>صعدة</option><option>المحويت</option><option>ريمة</option>
+            <option>الضالع</option><option>شبوة</option><option>المهرة</option><option>الجوف</option><option>سقطرى</option>
+          </select>
+        </div>
+        <div>
+          <label>الفئة العمرية والجنس</label>
+          <select id="cDemo">
+            <option>ذكر - شاب (18-30)</option>
+            <option>ذكر - بالغ (31-50)</option>
+            <option>أنثى - شابة (18-30)</option>
+            <option>أنثى - بالغة (31-50)</option>
+            <option>ولي أمر (مشكلة طفل/مراهق)</option>
+          </select>
+        </div>
+      </div>
+
+      <label>تصنيف المشكلة</label>
+      <select id="cType">
+        <option>مشكلة أسرية / زوجية</option>
+        <option>مشكلة تربوية / سلوكية للأبناء</option>
+        <option>ضغوط نفسية واجتماعية</option>
+        <option>مشكلة دراسية أو مهنية</option>
+        <option>خلافات مجتمعية</option>
+      </select>
+
+      <label>وصف المشكلة وتاريخ بدايتها</label>
+      <textarea id="cDesc" placeholder="اشرح باختصار طبيعة المشكلة ومتى بدأت..."></textarea>
+
+      <label>ما الهدف الذي تأمل الوصول إليه؟</label>
+      <input type="text" id="cGoal" placeholder="مثال: تحسين التواصل الأسري" />
+
+      <button class="btn btn-primary" onclick="submitCase()">إرسال الاستمارة بسرية تامة</button>
+    </div>
+
+    <div id="clientTrackBox" class="card-box" style="display:none;">
+      <h3>متابعة حالة سابقة</h3>
+      <label>أدخل رمز المتابعة الخاص بك</label>
+      <input type="text" id="trackPinInput" placeholder="أدخل الرمز الذي اخترته عند الإرسال" />
+      <button class="btn btn-gold" onclick="trackMyCase()">عرض الرد وخطة المتابعة</button>
+      <div id="clientTrackResult" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- 3. الخصوصية والأمان -->
+  <div id="privacyView" class="view-section">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">→ رجوع</button>
+      <span class="view-title">🛡️ الخصوصية والأمان</span>
+    </div>
+    <div class="card-box">
+      <h3>ميثاق السرية المهنية</h3>
+      <p style="font-size:13px; line-height:1.7;">
+        • لا يطلب التطبيق رقم هاتفك الشخصي أو موقعك الدقيق.<br>
+        • يمكنك استخدام اسم مستعار تماماً مع رمز متابعة سري.<br>
+        • بياناتك محمية ولا يطلع عليها سوى الأخصائي الاجتماعي المختص.<br>
+        • يعمل بأقل استهلاك بيانات ليناسب الشبكات في اليمن.
+      </p>
+    </div>
+    <div class="card-box">
+      <h3>أدوات الحماية الفورية</h3>
+      <button class="btn btn-danger" onclick="quickExit()">🚨 خروج سريع وإخفاء الشاشة فوراً</button>
+    </div>
+  </div>
+
+  <!-- 4. أدوات ومعلومات + تعليقات الزوار -->
+  <div id="toolsView" class="view-section">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">→ رجوع</button>
+      <span class="view-title">💡 أدوات ومعلومات</span>
+    </div>
+
+    <div class="card-box">
+      <h3>💬 آراء وتعليقات الزوار</h3>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">شاركنا رأيك أو تجربتك مع العيادة الاجتماعية ليستفيد منها الجميع:</p>
+      <input type="text" id="visitorName" placeholder="الاسم أو اللقب (اختياري)" />
+      <textarea id="visitorComment" placeholder="اكتب تعليقك أو مقترحك هنا..." style="min-height:65px; margin-top:8px;"></textarea>
+      <button class="btn btn-gold" onclick="addVisitorComment()">نشر التعليق</button>
+      <div id="visitorCommentsList" style="margin-top:14px;">جاري تحميل التعليقات...</div>
+    </div>
+
+    <div class="card-box">
+      <h3>مقالات إرشادية وتطوير الخبرات</h3>
+      <div id="articlesList">جاري التحميل...</div>
+    </div>
+
+    <div class="card-box">
+      <h3>مشاركة التطبيق لنفع المجتمع</h3>
+      <button class="btn btn-primary" onclick="shareApp()">📤 مشاركة رابط التطبيق عبر واتساب / الشبكات</button>
+    </div>
+  </div>
+
+  <!-- 5. الإدارة -->
+  <div id="adminView" class="view-section">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">→ رجوع</button>
+      <span class="view-title">🔒 لوحة الإدارة الخاصة</span>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="statVisits">0</div>
+        <div class="stat-lbl">إجمالي زيارات التطبيق</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statCases">0</div>
+        <div class="stat-lbl">إجمالي الحالات الواردة</div>
+      </div>
+    </div>
+
+    <div class="card-box">
+      <h3>📲 تنبيهات الهاتف (إشعار الجهاز + واتساب / SMS)</h3>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+        إرسال رسائل SMS تلقائية من المتصفح يتطلب خدمة خارجية، لذا يوفّر التطبيق إشعارات المتصفح المباشرة وإرسال التنبيه بنقرة عبر واتساب أو رسائل الهاتف:
+      </p>
+      <label>رقم هاتف الاستقبال للتنبيهات السريعة (اختياري)</label>
+      <input type="tel" id="alertPhoneInput" placeholder="مثال: 77xxxxxxx أو 96777xxxxxxx" />
+      <button class="btn btn-primary" onclick="saveAlertPhone()">حفظ رقم التنبيه وتفعيل إشعارات الجهاز</button>
+      <div class="btn-row">
+        <button class="btn btn-gold" style="margin-top:0; font-size:13px;" onclick="sendQuickWhatsAppAlert()">💬 تنبيه واتساب</button>
+        <button class="btn btn-primary" style="margin-top:0; font-size:13px;" onclick="sendQuickSmsAlert()">✉️ رسالة SMS جاهزة</button>
+      </div>
+    </div>
+
+    <div class="card-box">
+      <h3>🔑 تغيير كلمة سر الإدارة والأخصائي</h3>
+      <label>كلمة السر الجديدة</label>
+      <input type="password" id="newAdminPin" placeholder="أدخل كلمة السر الجديدة" />
+      <label>تأكيد كلمة السر الجديدة</label>
+      <input type="password" id="confirmAdminPin" placeholder="أعد كتابة كلمة السر الجديدة" />
+      <button class="btn btn-primary" onclick="changeAdminPassword()">حفظ كلمة السر الجديدة</button>
+    </div>
+
+    <div class="card-box">
+      <h3>إرسال إشعار عام للطرفين (المستفيدين والأخصائي)</h3>
+      <input type="text" id="broadcastMsg" placeholder="اكتب نص الإشعار..." />
+      <button class="btn btn-gold" onclick="sendBroadcast()">🔔 إرسال الإشعار الآن</button>
+    </div>
+
+    <div class="card-box">
+      <h3>إضافة مقال أو نصيحة جديدة</h3>
+      <input type="text" id="newArtTitle" placeholder="عنوان المقال التوعوي" />
+      <textarea id="newArtBody" placeholder="محتوى النصيحة..."></textarea>
+      <button class="btn btn-primary" onclick="addArticle()">نشر للجميع</button>
+    </div>
+
+    <div class="card-box">
+      <h3>إدارة تعليقات الزوار</h3>
+      <div id="adminCommentsList" style="font-size:12px;">جاري التحميل...</div>
+    </div>
+
+    <div class="card-box">
+      <h3>سجل الزيارات وفتح التطبيق (مباشر)</h3>
+      <div id="visitLogsList" style="max-height:180px; overflow-y:auto; font-size:12px;"></div>
+    </div>
+  </div>
+
+  <!-- الإشعارات -->
+  <div id="notificationsView" class="view-section">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">→ رجوع</button>
+      <span class="view-title">🔔 مركز الإشعارات</span>
+    </div>
+    <div class="card-box"><div id="notificationsList"></div></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    const FIREBASE_DB_URL = "https://create-a-project-6de3a-default-rtdb.firebaseio.com";
+    const DEFAULT_ADMIN_PIN = "2026";
+    // =========================================================================
+
+    const isConfigured = !FIREBASE_DB_URL.includes("YOUR-PROJECT-ID");
+    let currentAdminPin = localStorage.getItem("clinic_admin_pin") || DEFAULT_ADMIN_PIN;
+    let totalNotifCount = 0;
+
+    async function dbGet(path) {
+      if (!isConfigured) return JSON.parse(localStorage.getItem("local_" + path) || "null");
+      const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
+      return await res.json();
+    }
+
+    async function dbPost(path, data) {
+      if (!isConfigured) {
+        const arr = JSON.parse(localStorage.getItem("local_" + path) || "[]");
+        arr.unshift({ id: Date.now(), ...data });
+        localStorage.setItem("local_" + path, JSON.stringify(arr));
+        return;
+      }
+      await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+    }
+
+    async function dbPut(path, data) {
+      if (!isConfigured) {
+        localStorage.setItem("local_" + path, JSON.stringify(data));
+        return;
+      }
+      await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+    }
+
+    async function dbPatch(path, data) {
+      if (!isConfigured) {
+        const arr = JSON.parse(localStorage.getItem("local_cases") || "[]");
+        const idx = arr.findIndex(x => String(x.id) === String(path.split("/")[1]));
+        if (idx > -1) Object.assign(arr[idx], data);
+        localStorage.setItem("local_cases", JSON.stringify(arr));
+        return;
+      }
+      await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+    }
+
+    async function dbDelete(path) {
+      if (!isConfigured) return;
+      await fetch(`${FIREBASE_DB_URL}/${path}.json`, { method: "DELETE" });
+    }
+
+    function objToList(obj) {
+      if (!obj) return [];
+      if (Array.isArray(obj)) return obj;
+      return Object.keys(obj).map(k => ({ id: k, ...obj[k] })).reverse();
+    }
+
+    function triggerDeviceNotification(title, body) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, { body, dir: "rtl", lang: "ar" });
+        } catch (e) {}
+      }
+    }
+
+    async function saveAlertPhone() {
+      const phone = document.getElementById("alertPhoneInput").value.trim().replace(/[^\d+]/g, "");
+      localStorage.setItem("clinic_alert_phone", phone);
+      if ("Notification" in window && Notification.permission === "default") {
+        await Notification.requestPermission();
+      }
+      showToast("✅ تم حفظ إعدادات التنبيه على الهاتف");
+    }
+
+    function normalizePhone(raw) {
+      let clean = (raw || "").replace(/[^\d]/g, "");
+      if (clean.startsWith("00")) clean = clean.slice(2);
+      if (/^(70|71|73|77|78)\d{7}$/.test(clean)) clean = "967" + clean;
+      return clean;
+    }
+
+    async function buildLatestAlertText() {
+      const list = objToList(await dbGet("notifications"));
+      if (list.length && list[0].text) return list[0].text;
+      return "تنبيه جديد من تطبيق العيادة الاجتماعية";
+    }
+
+    async function sendQuickWhatsAppAlert() {
+      const text = await buildLatestAlertText();
+      const phone = normalizePhone(localStorage.getItem("clinic_alert_phone") || "");
+      const encoded = encodeURIComponent(text);
+      const url = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+      window.open(url, "_blank");
+    }
+
+    async function sendQuickSmsAlert() {
+      const text = await buildLatestAlertText();
+      const phone = (localStorage.getItem("clinic_alert_phone") || "").replace(/[^\d+]/g, "");
+      const encoded = encodeURIComponent(text);
+      window.location.href = `sms:${phone}?body=${encoded}`;
+    }
+
+    async function syncAdminPin() {
+      try {
+        const savedPin = await dbGet("settings/adminPin");
+        if (savedPin) {
+          currentAdminPin = String(savedPin);
+          localStorage.setItem("clinic_admin_pin", currentAdminPin);
+        }
+      } catch (e) {}
+    }
+
+    async function refreshNotificationBadge(announceNew = false) {
+      try {
+        const list = objToList(await dbGet("notifications"));
+        totalNotifCount = list.length;
+        const seenCount = Number(localStorage.getItem("clinic_seen_notifs") || 0);
+        const unread = Math.max(0, totalNotifCount - seenCount);
+        const badge = document.getElementById("notifCount");
+
+        if (unread > 0) {
+          badge.textContent = unread > 99 ? "+99" : unread;
+          badge.classList.add("active");
+          if (announceNew && list[0]) {
+            showToast("🔔 تنبيه جديد: " + list[0].text);
+            triggerDeviceNotification("العيادة الاجتماعية", list[0].text);
+          }
+        } else {
+          badge.classList.remove("active");
+        }
+      } catch (e) {}
+    }
+
+    async function initApp() {
+      const statusEl = document.getElementById("syncStatus");
+      statusEl.textContent = isConfigured ? "🟢 متصل بقاعدة البيانات السحابية" : "🟡 وضع التجربة";
+      try {
+        await syncAdminPin();
+        await refreshNotificationBadge(true);
+        const device = /Android|iPhone|iPad/i.test(navigator.userAgent) ? "هاتف محمول" : "كمبيوتر";
+        await dbPost("visits", { time: new Date().toLocaleString("ar-YE"), device });
+      } catch (e) {
+        statusEl.textContent = "🔴 وضع عدم الاتصال بالشبكة";
+      }
+      setInterval(() => refreshNotificationBadge(false), 15000);
+    }
+    initApp();
+
+    function openView(viewName) {
+      document.getElementById("homeView").style.display = "none";
+      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+      document.getElementById(viewName + "View").classList.add("active");
+
+      if (viewName === "specialist") loadSpecialistCases();
+      if (viewName === "tools") {
+        loadArticles();
+        loadVisitorComments();
+      }
+      if (viewName === "notifications") {
+        loadNotifications();
+      }
+    }
+
+    function goHome() {
+      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+      document.getElementById("homeView").style.display = "flex";
+      refreshNotificationBadge(false);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => t.style.display = "none", 3600);
+    }
+
+    async function openSpecialistGate() {
+      await syncAdminPin();
+      const pin = prompt("أدخل الرمز السري للأخصائي الاجتماعي:");
+      if (pin === currentAdminPin) openView("specialist");
+      else if (pin !== null) showToast("الرمز السري غير صحيح");
+    }
+
+    async function openAdminGate() {
+      await syncAdminPin();
+      const pin = prompt("أدخل الرمز السري للإدارة:");
+      if (pin === currentAdminPin) {
+        openView("admin");
+        loadAdminDashboard();
+      } else if (pin !== null) showToast("الرمز السري غير صحيح");
+    }
+
+    async function changeAdminPassword() {
+      const p1 = document.getElementById("newAdminPin").value.trim();
+      const p2 = document.getElementById("confirmAdminPin").value.trim();
+      if (!p1 || p1.length < 4) return showToast("يرجى إدخال كلمة سر من 4 أرقام أو أحرف على الأقل");
+      if (p1 !== p2) return showToast("كلمتا السر غير متطابقتين");
+
+      await dbPut("settings/adminPin", p1);
+      currentAdminPin = p1;
+      localStorage.setItem("clinic_admin_pin", p1);
+      document.getElementById("newAdminPin").value = "";
+      document.getElementById("confirmAdminPin").value = "";
+      showToast("✅ تم تغيير كلمة سر الإدارة بنجاح");
+    }
+
+    function switchClientTab(tab, btn) {
+      document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("clientFormBox").style.display = tab === "form" ? "block" : "none";
+      document.getElementById("clientTrackBox").style.display = tab === "track" ? "block" : "none";
+    }
+
+    async function submitCase() {
+      const name = document.getElementById("cName").value.trim() || "مستفيد مجهول";
+      const pin = document.getElementById("cPin").value.trim();
+      const gov = document.getElementById("cGov").value;
+      const demo = document.getElementById("cDemo").value;
+      const type = document.getElementById("cType").value;
+      const desc = document.getElementById("cDesc").value.trim();
+      const goal = document.getElementById("cGoal").value.trim();
+
+      if (!pin || !desc) return showToast("يرجى إدخال رمز المتابعة ووصف المشكلة");
+
+      showToast("جاري إرسال الاستمارة...");
+      await dbPost("cases", {
+        name, pin, gov, demo, type, desc, goal,
+        date: new Date().toLocaleString("ar-YE"),
+        diagnosis: "", reply: ""
+      });
+      const alertText = `📩 [تنبيه للأخصائي] استمارة جديدة (${type} - ${gov}) برمز متابعة: ${pin}`;
+      await dbPost("notifications", {
+        text: alertText,
+        time: new Date().toLocaleString("ar-YE")
+      });
+
+      triggerDeviceNotification("استمارة جديدة - العيادة الاجتماعية", alertText);
+      await refreshNotificationBadge(false);
+      showToast("✅ تم الإرسال بنجاح وإشعار الأخصائي! احتفظ برمز المتابعة: " + pin);
+      document.getElementById("cDesc").value = "";
+      document.getElementById("cGoal").value = "";
+    }
+
+    async function trackMyCase() {
+      const pin = document.getElementById("trackPinInput").value.trim();
+      const res = document.getElementById("clientTrackResult");
+      res.innerHTML = "جاري البحث...";
+      const cases = objToList(await dbGet("cases"));
+      const found = cases.filter(c => String(c.pin) === pin);
+
+      if (!found.length) {
+        res.innerHTML = '<p style="color:var(--danger); font-size:13px;">لم يتم العثور على حالة بهذا الرمز.</p>';
+        return;
+      }
+
+      res.innerHTML = found.map(c => `
+        <div class="case-item">
+          <div class="case-header"><span>${c.type}</span><span>${c.date}</span></div>
+          <p style="font-size:13px; margin-top:6px;">${c.desc}</p>
+          ${c.reply ? `<div class="case-reply"><strong>توجيه الأخصائي الاجتماعي:</strong><br>${c.reply}</div>` : '<div class="case-meta">⏳ بانتظار رد الأخصائي الاجتماعي...</div>'}
+        </div>
+      `).join("");
+    }
+
+    async function loadSpecialistCases() {
+      const container = document.getElementById("specialistCasesList");
+      container.innerHTML = "جاري تحميل الحالات...";
+      const cases = objToList(await dbGet("cases"));
+      if (!cases.length) {
+        container.innerHTML = '<p style="font-size:13px; color:var(--muted);">لا توجد حالات مسجلة حالياً.</p>';
+        return;
+      }
+
+      container.innerHTML = cases.map(c => `
+        <div class="case-item">
+          <div class="case-header"><span>👤 ${c.name} (${c.gov})</span><span>رمز: ${c.pin}</span></div>
+          <div class="case-meta">${c.demo} | ${c.type} | ${c.date}</div>
+          <p style="font-size:13px; margin-bottom:6px;"><strong>المشكلة:</strong> ${c.desc}</p>
+          <p style="font-size:12px; color:var(--primary); margin-bottom:8px;"><strong>الهدف:</strong> ${c.goal || "غير محدد"}</p>
+          <label style="font-size:12px;">التشخيص المهني (خاص بك):</label>
+          <input type="text" id="diag_${c.id}" value="${c.diagnosis || ""}" placeholder="العوامل المؤثرة والتشخيص..." />
+          <label style="font-size:12px;">خطة التدخل والرد المرسل للحالة:</label>
+          <textarea id="rep_${c.id}" placeholder="اكتب التوجيهات للحالة...">${c.reply || ""}</textarea>
+          <button class="btn btn-primary" style="padding:8px; font-size:13px;" onclick="saveCaseStudy('${c.id}', '${c.pin}')">حفظ الدراسة وإرسال الرد</button>
+        </div>
+      `).join("");
+    }
+
+    async function saveCaseStudy(id, pin) {
+      const diagnosis = document.getElementById("diag_" + id).value;
+      const reply = document.getElementById("rep_" + id).value;
+      await dbPatch(`cases/${id}`, { diagnosis, reply });
+      const alertText = `✅ [تنبيه للمستفيد] يوجد رد جديد من الأخصائي للحالة رقم (${pin})`;
+      await dbPost("notifications", {
+        text: alertText,
+        time: new Date().toLocaleString("ar-YE")
+      });
+      triggerDeviceNotification("رد جديد - العيادة الاجتماعية", alertText);
+      await refreshNotificationBadge(false);
+      showToast("✅ تم حفظ دراسة الحالة وإرسال التنبيه للمستفيد");
+    }
+
+    async function addVisitorComment() {
+      const name = document.getElementById("visitorName").value.trim() || "زائر كريم";
+      const text = document.getElementById("visitorComment").value.trim();
+      if (!text) return showToast("يرجى كتابة التعليق أولاً");
+
+      await dbPost("comments", {
+        name, text,
+        time: new Date().toLocaleString("ar-YE")
+      });
+      const alertText = `💬 تعليق جديد من (${name}) في قسم آراء الزوار`;
+      await dbPost("notifications", {
+        text: alertText,
+        time: new Date().toLocaleString("ar-YE")
+      });
+
+      document.getElementById("visitorComment").value = "";
+      triggerDeviceNotification("تعليق جديد - العيادة الاجتماعية", alertText);
+      await refreshNotificationBadge(false);
+      showToast("✅ شكراً لك، تم نشر تعليقك بنجاح");
+      loadVisitorComments();
+    }
+
+    async function loadVisitorComments() {
+      const list = objToList(await dbGet("comments"));
+      const el = document.getElementById("visitorCommentsList");
+      if (!list.length) {
+        el.innerHTML = '<p style="font-size:12px; color:var(--muted);">كن أول من يترك تعليقاً أو رأياً حول الخدمة.</p>';
+        return;
+      }
+      el.innerHTML = list.map(c => `
+        <div class="case-item">
+          <div class="case-header"><span>👤 ${c.name}</span><span style="font-size:11px; color:var(--muted);">${c.time}</span></div>
+          <p style="font-size:13px; margin-top:5px; line-height:1.6;">${c.text}</p>
+        </div>
+      `).join("");
+    }
+
+    async function deleteVisitorComment(id) {
+      if (!confirm("هل تريد حذف هذا التعليق؟")) return;
+      await dbDelete(`comments/${id}`);
+      showToast("تم حذف التعليق");
+      loadAdminDashboard();
+    }
+
+    async function loadArticles() {
+      const list = objToList(await dbGet("articles"));
+      const defaultArt = [
+        { title: "التواصل الأسري الفعال", body: "الاستماع الهادئ والحوار المتبادل يعزز الاستقرار داخل الأسرة اليمنية." }
+      ];
+      const finalItems = list.length ? list : defaultArt;
+      document.getElementById("articlesList").innerHTML = finalItems.map(a => `
+        <div class="case-item">
+          <div style="font-weight:700; color:var(--primary); font-size:14px; margin-bottom:4px;">📌 ${a.title}</div>
+          <p style="font-size:13px; line-height:1.6;">${a.body}</p>
+        </div>
+      `).join("");
+    }
+
+    async function loadAdminDashboard() {
+      const savedPhone = localStorage.getItem("clinic_alert_phone") || "";
+      document.getElementById("alertPhoneInput").value = savedPhone;
+
+      const visits = objToList(await dbGet("visits"));
+      const cases = objToList(await dbGet("cases"));
+      const comments = objToList(await dbGet("comments"));
+      document.getElementById("statVisits").textContent = visits.length;
+      document.getElementById("statCases").textContent = cases.length;
+
+      document.getElementById("adminCommentsList").innerHTML = comments.length ? comments.map(c => `
+        <div class="case-item">
+          <div class="case-header"><span>👤 ${c.name}</span><span>${c.time}</span></div>
+          <p style="font-size:12px; margin:4px 0;">${c.text}</p>
+          <button class="btn btn-danger btn-sm" onclick="deleteVisitorComment('${c.id}')">حذف التعليق</button>
+        </div>
+      `).join("") : '<p style="color:var(--muted);">لا توجد تعليقات زوار حتى الآن.</p>';
+
+      document.getElementById("visitLogsList").innerHTML = visits.slice(0, 50).map(v => `
+        <div style="padding:6px 0; border-bottom:1px solid #eee; display:flex; justify-content:space-between;">
+          <span>📱 ${v.device}</span>
+          <span style="color:var(--muted);">${v.time}</span>
+        </div>
+      `).join("");
+    }
+
+    async function addArticle() {
+      const title = document.getElementById("newArtTitle").value.trim();
+      const body = document.getElementById("newArtBody").value.trim();
+      if (!title || !body) return showToast("أكمل العنوان والمحتوى");
+      await dbPost("articles", { title, body });
+      document.getElementById("newArtTitle").value = "";
+      document.getElementById("newArtBody").value = "";
+      showToast("تم نشر المقال للجميع");
+    }
+
+    async function sendBroadcast() {
+      const msg = document.getElementById("broadcastMsg").value.trim();
+      if (!msg) return;
+      const alertText = "📢 تنبيه عام: " + msg;
+      await dbPost("notifications", { text: alertText, time: new Date().toLocaleString("ar-YE") });
+      document.getElementById("broadcastMsg").value = "";
+      triggerDeviceNotification("العيادة الاجتماعية", alertText);
+      await refreshNotificationBadge(false);
+      showToast("✅ تم إرسال الإشعار العام للطرفين");
+    }
+
+    async function loadNotifications() {
+      const list = objToList(await dbGet("notifications"));
+      totalNotifCount = list.length;
+      localStorage.setItem("clinic_seen_notifs", String(totalNotifCount));
+      document.getElementById("notifCount").classList.remove("active");
+
+      document.getElementById("notificationsList").innerHTML = list.length ? list.map(n => `
+        <div class="case-item">
+          <div style="font-size:13px; font-weight:600;">${n.text}</div>
+          <div class="case-meta">${n.time}</div>
+        </div>
+      `).join("") : '<p style="font-size:13px; color:var(--muted);">لا توجد إشعارات حالياً.</p>';
+    }
+
+    function shareApp() {
+      const data = { title: "تطبيق العيادة الاجتماعية", text: "استشارات أسرية ونفسية واجتماعية مجانية وسرية للمجتمعات اليمنية:", url: window.location.href };
+      if (navigator.share) navigator.share(data);
+      else { navigator.clipboard.writeText(data.text + " " + data.url); showToast("تم نسخ رابط التطبيق"); }
+    }
+
+    function quickExit() {
+      document.body.innerHTML = '<div style="padding:40px; text-align:center;"><h2>تم إغلاق الجلسة بأمان</h2></div>';
+    }
+
+    let deferredPrompt;
+    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; });
+    function installApp() {
+      if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+      else alert('لتثبيت التطبيق على هاتفك:\n• أندرويد (Chrome): اضغط القائمة (⋮) ثم "تثبيت التطبيق" أو "الإضافة إلى الشاشة الرئيسية".\n• آيفون (Safari): اضغط زر المشاركة ثم "إضافة إلى الصفحة الرئيسية".');
+    }
+  </script>
+</body>
+</html>
+
